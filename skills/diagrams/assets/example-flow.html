@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Point this at the skill's theme, or copy diagram-theme.css next to your html and link it locally. -->
+<link rel="stylesheet" href="diagram-theme.css">
+<style>
+  /* Per-diagram tweaks go here. To rebrand, override tokens instead:
+     :root{ --accent:#e40775; --sans:'Manrope',sans-serif; } */
+</style>
+</head>
+<body>
+  <div class="diagram">
+    <div class="title">How a limit order fills</div>
+    <div class="sub">Your order waits on the book until the market reaches your price</div>
+
+    <div class="flow">
+      <div class="fcard"><div class="fnum">1</div><div class="ft">You place it</div><div class="fd">Set a buy price <b>below</b> the current market.</div></div>
+      <div class="arrow">→</div>
+      <div class="fcard"><div class="fnum">2</div><div class="ft">Price arrives</div><div class="fd">The market falls to your level.</div></div>
+      <div class="arrow">→</div>
+      <div class="fcard"><div class="fnum">3</div><div class="ft">It fills</div><div class="fd">You’re filled at your price — or better.</div></div>
+    </div>
+
+    <div class="band"><b>The trade-off:</b><div class="f">A limit order guarantees your price, but not that it ever fills.</div></div>
+    <div class="note">Illustrative — not real market data.</div>
+  </div>
+</body>
+</html>

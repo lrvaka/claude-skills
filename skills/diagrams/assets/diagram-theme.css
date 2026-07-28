@@ -1,0 +1,107 @@
+/* diagram-theme.css — a brand-neutral design system for HTML/CSS diagrams.
+   Author diagrams in HTML/CSS, render to WebP (see scripts/render_diagram.py).
+   Flexbox/grid own ALL layout — you describe structure, the engine solves position.
+
+   TO BRAND IT: override the CSS variables in :root (colors, fonts, radius). That's
+   the whole customization surface — every component reads from these tokens, so a
+   handful of overrides restyles the entire system. Uses system fonts so it renders
+   offline; add an @import or @font-face above :root for a brand typeface. */
+:root{
+  /* neutral palette — override these to rebrand */
+  --ink:#0f172a; --navy:#0f172a; --muted:#475569; --faint:#94a3b8;
+  --bg:#ffffff; --panel:#f8fafc; --card:#ffffff; --line:#e2e8f0; --track:#e2e8f0;
+  --accent:#2563eb; --accent-soft:#eff6ff;
+  --good:#16a34a; --good-soft:#f0fdf4; --bad:#dc2626; --bad-soft:#fef2f2;
+  --warn:#d97706; --warn-soft:#fffbeb;
+  --title-tick:var(--accent);                       /* the little bar before a title */
+  --brand-grad:linear-gradient(115deg,#2563eb 0%,#7c3aed 100%);
+  --radius:16px;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;
+  display:inline-block;padding:20px}                 /* padding leaves room for the shadow in the screenshot */
+
+/* WRAPPER — every diagram sits in one .diagram card */
+.diagram{width:900px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 30px;box-shadow:var(--shadow)}
+.diagram .title{font-size:23px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px;color:var(--navy);
+  display:flex;align-items:center;gap:11px}
+.diagram .title::before{content:"";width:22px;height:4px;border-radius:2px;background:var(--title-tick);flex:0 0 auto}
+.diagram .sub{font-size:13px;color:var(--muted);margin-bottom:20px;font-weight:600}
+.diagram .note{font-size:12.5px;color:var(--faint);margin-top:20px;text-align:center}
+
+/* generic layout helpers */
+.row{display:flex;gap:20px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px}
+.center{display:flex;align-items:center;justify-content:center}
+.muted{color:var(--muted);font-size:13px}
+
+/* CARD — a labelled box, often two side by side for a compare */
+.card{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.chead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.badge{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;flex:0 0 auto}
+.badge.g{background:var(--good)} .badge.b{background:var(--bad)} .badge.a{background:var(--accent)}
+.h{font-size:17px;font-weight:700} .h.g{color:var(--good)} .h.b{color:var(--bad)}
+.res{font-family:var(--mono);font-weight:700;font-size:14px} .res.g{color:var(--good)} .res.b{color:var(--bad)}
+
+/* BAND — a full-width callout strip, usually the takeaway at the bottom */
+.band{background:var(--accent-soft);border-radius:14px;padding:14px 18px;text-align:center;margin-top:18px}
+.band b{font-size:14px} .band .f{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* FLOW — horizontal steps with arrow connectors (how-it-works) */
+.flow{display:flex;align-items:stretch;gap:10px}   /* space so a connector label can't touch the cards */
+.flow .fcard{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 14px;text-align:center;box-shadow:var(--shadow)}
+.flow .fnum{width:40px;height:40px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:700;font-family:var(--mono)}
+.flow .ft{font-size:16px;font-weight:700;margin-bottom:4px} .flow .fd{font-size:12.5px;color:var(--muted)}
+/* the connector is its own sized column that CONTAINS an optional label above the arrow —
+   so the caption wraps inside it and can never overlap the neighbouring cards. */
+.flow .arrow{flex:0 0 78px;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:var(--faint);font-size:22px;line-height:1}
+.flow .arrow .al{font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.15;max-width:78px;white-space:normal;text-align:center}
+
+/* STEPS — numbered nodes on a connecting track (a linear sequence) */
+.steps{display:flex;justify-content:space-between;align-items:flex-start;position:relative;margin:8px 4px 0}
+.steps::before{content:"";position:absolute;top:22px;left:26px;right:26px;height:3px;background:var(--track);z-index:0}
+.steps .st{display:flex;flex-direction:column;align-items:center;gap:9px;z-index:1;flex:1;text-align:center}
+.steps .sn{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-family:var(--mono);font-size:17px;display:flex;align-items:center;justify-content:center}
+.steps .sl{font-size:12.5px;font-weight:600;max-width:96px}
+
+/* SPECTRUM — a 1D scale with labelled nodes, one highlighted (.hi) */
+.spectrum{position:relative;margin:6px 6px 0}
+.spectrum .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-bottom:6px}
+.spectrum .track{display:flex;justify-content:space-between;align-items:center;position:relative}
+.spectrum .track::before{content:"";position:absolute;left:14px;right:14px;top:50%;height:3px;background:var(--track);transform:translateY(-50%)}
+.spectrum .sp{display:flex;flex-direction:column;align-items:center;gap:0;z-index:1;flex:1}
+.spectrum .nm{font-size:15px;font-weight:600;margin-bottom:10px} .spectrum .sp.hi .nm{color:var(--accent);font-weight:700}
+.spectrum .dot{width:16px;height:16px;border-radius:50%;background:var(--faint)}
+.spectrum .sp.hi .dot{width:22px;height:22px;background:var(--accent);box-shadow:0 0 0 6px var(--accent-soft)}
+.spectrum .tm{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+
+/* BARS — a simple bar chart. Set each fill's height:<pct>% (data-driven, not hand-placed) */
+.bars{display:flex;align-items:flex-end;gap:28px;height:240px;padding:0 10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .val{font-family:var(--mono);font-weight:700;font-size:15px;margin-bottom:8px}
+.bar .fill{width:78%;background:var(--accent);border-radius:7px 7px 0 0;min-height:6px}
+.bar .cat{margin-top:12px;font-weight:600;font-size:14px}
+
+/* PLOT — 2D scatter. Place each .pt with left:<x>% ; bottom:<y>% (data-driven) */
+.plot-wrap{display:grid;grid-template-columns:22px 1fr;grid-template-rows:1fr 22px;gap:8px;height:330px}
+.ylab{grid-row:1;grid-column:1;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:12px;color:var(--muted);align-self:center}
+.plot{grid-row:1;grid-column:2;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.plot .g{position:absolute;background:var(--line)} .plot .gv{width:1px;top:0;bottom:0} .plot .gh{height:1px;left:0;right:0}
+.plot .pt{position:absolute;transform:translate(-50%,50%);width:15px;height:15px;border-radius:50%;background:var(--accent)}
+.plot .pt.g{background:var(--good)} .plot .pt.w{background:var(--warn)} .plot .pt.b{background:var(--bad)}
+.plot .pl{position:absolute;transform:translateY(50%);font-size:12.5px;font-weight:600;white-space:nowrap}
+.xlab{grid-row:2;grid-column:2;text-align:center;font-size:12px;color:var(--muted)}
+.corner{grid-row:2;grid-column:1}
+.axends{grid-row:2;grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
+.legend{display:flex;gap:16px;justify-content:flex-end;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* STAT — a big-number tile */
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;box-shadow:var(--shadow)}
+.stat .k{font-size:16px;font-weight:700} .stat .u{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
+.stat .big{font-family:var(--mono);font-weight:700;font-size:30px;color:var(--accent);margin-top:14px}
